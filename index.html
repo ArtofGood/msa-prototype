@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSA Network — Operator Directory</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0d;
+    --surface: #181815;
+    --surface2: #1f1f1b;
+    --border: #2a2a26;
+    --border2: #333330;
+    --text: #e8e6e0;
+    --text2: #9a9890;
+    --text3: #5a5855;
+    --accent: #c8f060;
+    --accent2: #8bc34a;
+    --t1: #4ade80;
+    --t1bg: rgba(74,222,128,0.08);
+    --t2: #60a5fa;
+    --t2bg: rgba(96,165,250,0.08);
+    --t3: #c084fc;
+    --t3bg: rgba(192,132,252,0.08);
+    --warn: #fb923c;
+    --warnbg: rgba(251,146,60,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 18px;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .logo span {
+    color: var(--accent);
+  }
+
+  .badge-operator {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+
+  .header-stats {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .header-stat {
+    text-align: right;
+  }
+
+  .header-stat-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .header-stat-label {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+  }
+
+  .header-divider {
+    width: 1px;
+    height: 28px;
+    background: var(--border);
+  }
+
+  /* LOADING */
+  .loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: calc(100vh - 56px);
+    gap: 16px;
+  }
+
+  .loading-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+  }
+
+  .loading-bar {
+    width: 200px;
+    height: 2px;
+    background: var(--border);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+
+  .loading-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 1px;
+    animation: loadingAnim 1.4s ease-in-out infinite;
+  }
+
+  @keyframes loadingAnim {
+    0% { width: 0%; margin-left: 0; }
+    50% { width: 60%; margin-left: 20%; }
+    100% { width: 0%; margin-left: 100%; }
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    position: sticky;
+    top: 56px;
+    height: calc(100vh - 56px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .sidebar-section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .search-box {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-box::placeholder { color: var(--text3); }
+  .search-box:focus { border-color: var(--border2); }
+
+  .filter-group { display: flex; flex-direction: column; gap: 6px; }
+
+  .filter-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.1s;
+    user-select: none;
+  }
+
+  .filter-option:hover { background: var(--surface2); }
+  .filter-option.active { background: var(--surface2); }
+
+  .filter-checkbox {
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--border2);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .filter-option.active .filter-checkbox {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .filter-checkbox-mark {
+    width: 8px;
+    height: 8px;
+    display: none;
+  }
+
+  .filter-option.active .filter-checkbox-mark { display: block; }
+
+  .filter-label {
+    font-size: 13px;
+    color: var(--text2);
+    flex: 1;
+  }
+
+  .filter-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .tier-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .range-container { padding: 0 4px; }
+
+  .range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 3px;
+    background: var(--border2);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+  }
+
+  .range-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  .status-filter { display: flex; flex-direction: column; gap: 5px; }
+
+  .status-btn {
+    padding: 6px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+  }
+
+  .status-btn:hover { background: var(--surface2); border-color: var(--border2); }
+  .status-btn.active { background: var(--surface2); border-color: var(--accent); color: var(--accent); }
+
+  .reset-btn {
+    margin-top: auto;
+    padding: 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .reset-btn:hover { border-color: var(--border2); color: var(--text2); }
+
+  /* CONTENT */
+  .content { padding: 24px 28px; }
+
+  .content-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .results-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .results-count span {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .view-toggle {
+    display: flex;
+    gap: 4px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px;
+  }
+
+  .view-btn {
+    padding: 5px 10px;
+    border-radius: 4px;
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .view-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border2);
+  }
+
+  /* TIER SUMMARY BAR */
+  .tier-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .tier-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    transition: border-color 0.15s;
+  }
+
+  .tier-card:hover { border-color: var(--border2); }
+
+  .tier-card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .tier-card-count {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+
+  .tier-card-sub {
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  /* TABLE VIEW */
+  .table-wrapper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead tr {
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    padding: 10px 14px;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s;
+  }
+
+  th:hover { color: var(--text2); }
+
+  th.sorted { color: var(--accent); }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+    cursor: pointer;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+
+  td {
+    padding: 11px 14px;
+    font-size: 13px;
+    color: var(--text2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+  }
+
+  td.name-cell {
+    color: var(--text);
+    font-weight: 500;
+    max-width: 180px;
+  }
+
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .tier-t1 { background: var(--t1bg); color: var(--t1); }
+  .tier-t2 { background: var(--t2bg); color: var(--t2); }
+  .tier-t3 { background: var(--t3bg); color: var(--t3); }
+  .tier-unscored { background: var(--warnbg); color: var(--warn); }
+
+  .score-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 90px;
+  }
+
+  .score-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+
+  .score-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+    width: 22px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .social-link {
+    color: var(--text3);
+    text-decoration: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    transition: color 0.15s;
+  }
+
+  .social-link:hover { color: var(--accent); }
+
+  .rating-stars {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .star { color: var(--accent); font-size: 11px; }
+  .star-empty { color: var(--border2); font-size: 11px; }
+
+  /* CARD VIEW */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .biz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .biz-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .biz-card.t1::before { background: var(--t1); }
+  .biz-card.t2::before { background: var(--t2); }
+  .biz-card.t3::before { background: var(--t3); }
+
+  .biz-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+  .biz-card:hover::before { opacity: 1; }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 10px;
+  }
+
+  .card-name {
+    font-family: 'Instrument Serif', serif;
+    font-size: 17px;
+    color: var(--text);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .card-city {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .card-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .card-metric {
+    background: var(--surface2);
+    border-radius: 5px;
+    padding: 8px 10px;
+  }
+
+  .card-metric-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .card-metric-label {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .card-social {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .social-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+
+  .social-pill:hover { border-color: var(--border2); color: var(--text2); }
+
+  .fit-score-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .fit-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+
+  /* DRAWER */
+  .drawer-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 200;
+    backdrop-filter: blur(2px);
+  }
+
+  .drawer-overlay.open { display: block; }
+
+  .drawer {
+    position: fixed;
+    right: -480px;
+    top: 0;
+    bottom: 0;
+    width: 480px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    z-index: 201;
+    overflow-y: auto;
+    transition: right 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .drawer.open { right: 0; }
+
+  .drawer-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    z-index: 1;
+  }
+
+  .drawer-name {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .drawer-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .drawer-close:hover { border-color: var(--border2); color: var(--text); }
+
+  .drawer-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 20px; }
+
+  .drawer-section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .drawer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .drawer-metric {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 12px 14px;
+  }
+
+  .drawer-metric-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .drawer-metric-label {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .drawer-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .drawer-info-row:last-child { border-bottom: none; }
+
+  .drawer-info-key {
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .drawer-info-val {
+    font-size: 12px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    text-align: right;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .drawer-info-val a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .drawer-info-val a:hover { text-decoration: underline; }
+
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .action-btn {
+    padding: 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .action-btn:hover { background: var(--surface2); border-color: var(--border2); color: var(--text); }
+
+  .action-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0f0f0d;
+    font-weight: 600;
+  }
+
+  .action-btn.primary:hover { background: var(--accent2); border-color: var(--accent2); }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text3);
+  }
+
+  .empty-state-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 20px;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .page-btn {
+    padding: 6px 12px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .page-btn:hover { background: var(--surface2); border-color: var(--border2); }
+  .page-btn.active { background: var(--surface2); border-color: var(--accent); color: var(--accent); }
+  .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .page-info {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    padding: 0 8px;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-in {
+    animation: fadeInUp 0.2s ease forwards;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="logo">Main Street <span>Ambassadors</span></div>
+    <div class="badge-operator">TAOG · Operator View</div>
+  </div>
+  <div class="header-stats" id="headerStats" style="display:none">
+    <div class="header-stat">
+      <div class="header-stat-value" id="statTotal">—</div>
+      <div class="header-stat-label">Total Network</div>
+    </div>
+    <div class="header-divider"></div>
+    <div class="header-stat">
+      <div class="header-stat-value" id="statIG">—</div>
+      <div class="header-stat-label">Instagram</div>
+    </div>
+    <div class="header-divider"></div>
+    <div class="header-stat">
+      <div class="header-stat-value" id="statAvgScore">—</div>
+      <div class="header-stat-label">Avg Fit Score</div>
+    </div>
+    <div class="header-divider"></div>
+    <div class="header-stat">
+      <div class="header-stat-value" id="statMarket">Twin Cities</div>
+      <div class="header-stat-label">Market</div>
+    </div>
+  </div>
+</header>
+
+<div class="loading" id="loadingState">
+  <div class="loading-text">LOADING NETWORK DATA</div>
+  <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+</div>
+
+<div class="main" id="mainContent" style="display:none">
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-section-title">Search</div>
+      <input type="text" class="search-box" id="searchInput" placeholder="Business name or city...">
+    </div>
+
+    <div>
+      <div class="sidebar-section-title">Tier</div>
+      <div class="filter-group" id="tierFilters">
+        <div class="filter-option active" data-tier="T1" onclick="toggleTier('T1', this)">
+          <div class="filter-checkbox"><svg class="filter-checkbox-mark" viewBox="0 0 8 8" fill="none"><path d="M1 4L3 6L7 2" stroke="#0f0f0d" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="tier-dot" style="background:var(--t1)"></div>
+          <div class="filter-label">Community Voice</div>
+          <div class="filter-count" id="countT1">—</div>
+        </div>
+        <div class="filter-option active" data-tier="T2" onclick="toggleTier('T2', this)">
+          <div class="filter-checkbox"><svg class="filter-checkbox-mark" viewBox="0 0 8 8" fill="none"><path d="M1 4L3 6L7 2" stroke="#0f0f0d" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="tier-dot" style="background:var(--t2)"></div>
+          <div class="filter-label">Local Authority</div>
+          <div class="filter-count" id="countT2">—</div>
+        </div>
+        <div class="filter-option active" data-tier="T3" onclick="toggleTier('T3', this)">
+          <div class="filter-checkbox"><svg class="filter-checkbox-mark" viewBox="0 0 8 8" fill="none"><path d="M1 4L3 6L7 2" stroke="#0f0f0d" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="tier-dot" style="background:var(--t3)"></div>
+          <div class="filter-label">Regional Influencer</div>
+          <div class="filter-count" id="countT3">—</div>
+        </div>
+        <div class="filter-option active" data-tier="Unscored" onclick="toggleTier('Unscored', this)">
+          <div class="filter-checkbox"><svg class="filter-checkbox-mark" viewBox="0 0 8 8" fill="none"><path d="M1 4L3 6L7 2" stroke="#0f0f0d" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="tier-dot" style="background:var(--warn)"></div>
+          <div class="filter-label">Unscored</div>
+          <div class="filter-count" id="countUnscored">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sidebar-section-title">Minimum Fit Score</div>
+      <div class="range-container">
+        <div class="range-labels"><span>0</span><span>100</span></div>
+        <input type="range" id="scoreRange" min="0" max="100" value="0" oninput="updateScoreFilter(this.value)">
+        <div class="range-value" id="scoreRangeVal">Any score</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sidebar-section-title">Social Presence</div>
+      <div class="status-filter">
+        <button class="status-btn active" id="socialAll" onclick="setSocialFilter('all', this)">All businesses</button>
+        <button class="status-btn" id="socialIG" onclick="setSocialFilter('instagram', this)">Has Instagram</button>
+        <button class="status-btn" id="socialFB" onclick="setSocialFilter('facebook', this)">Has Facebook</button>
+        <button class="status-btn" id="socialTT" onclick="setSocialFilter('tiktok', this)">Has TikTok</button>
+      </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetFilters()">↺ Reset all filters</button>
+  </aside>
+
+  <div class="content">
+    <div class="tier-summary" id="tierSummary"></div>
+
+    <div class="content-header">
+      <div class="results-count">Showing <span id="showingCount">—</span> of <span id="totalCount">—</span> businesses</div>
+      <div class="view-toggle">
+        <button class="view-btn active" id="tableViewBtn" onclick="setView('table')">Table</button>
+        <button class="view-btn" id="cardViewBtn" onclick="setView('card')">Cards</button>
+      </div>
+    </div>
+
+    <div id="tableContainer"></div>
+    <div id="cardContainer" style="display:none"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<!-- Drawer -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div>
+      <div class="drawer-name" id="drawerName"></div>
+      <div style="margin-top:6px" id="drawerTierBadge"></div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<script>
+
+
+let allData = [];
+let filteredData = [];
+let currentView = 'table';
+let currentPage = 1;
+const PAGE_SIZE = 50;
+let sortCol = 'fit_score';
+let sortDir = 'desc';
+let activeTiers = new Set(['T1', 'T2', 'T3', 'Unscored']);
+let minScore = 0;
+let socialFilter = 'all';
+let searchTerm = '';
+
+const COLS = {
+  place_id: 0, business_name: 1, address: 2, city: 3, phone: 4,
+  website: 5, google_rating: 6, review_count: 7, latitude: 8, longitude: 9,
+  instagram_handle: 10, instagram_followers: 11, instagram_engagement_rate: 12,
+  last_post_days_ago: 13, facebook_url: 14, facebook_likes: 15,
+  tiktok_handle: 16, tiktok_followers: 17, brand_mentions: 18,
+  tier: 19, fit_score: 20, status: 21, notes: 22
+};
+
+function parseCsv(text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',');
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const vals = [];
+    let cur = '', inQ = false;
+    for (const ch of lines[i]) {
+      if (ch === '"') inQ = !inQ;
+      else if (ch === ',' && !inQ) { vals.push(cur.trim()); cur = ''; }
+      else cur += ch;
+    }
+    vals.push(cur.trim());
+    if (vals.some(v => v)) rows.push(vals);
+  }
+  return rows;
+}
+
+function getTierKey(tierStr) {
+  if (!tierStr) return 'Unscored';
+  if (tierStr.includes('T1') || tierStr.includes('Community')) return 'T1';
+  if (tierStr.includes('T2') || tierStr.includes('Local')) return 'T2';
+  if (tierStr.includes('T3') || tierStr.includes('Regional')) return 'T3';
+  return 'Unscored';
+}
+
+function getTierLabel(key) {
+  if (key === 'T1') return 'Community Voice';
+  if (key === 'T2') return 'Local Authority';
+  if (key === 'T3') return 'Regional Influencer';
+  return 'Unscored';
+}
+
+function getTierClass(key) {
+  if (key === 'T1') return 'tier-t1';
+  if (key === 'T2') return 'tier-t2';
+  if (key === 'T3') return 'tier-t3';
+  return 'tier-unscored';
+}
+
+function formatNum(n) {
+  if (!n || n === '') return '—';
+  const num = parseInt(n);
+  if (isNaN(num)) return '—';
+  if (num >= 1000) return (num/1000).toFixed(1) + 'K';
+  return num.toString();
+}
+
+function renderStars(rating) {
+  if (!rating) return '—';
+  const r = parseFloat(rating);
+  let s = '';
+  for (let i = 1; i <= 5; i++) {
+    s += `<span class="${i <= Math.round(r) ? 'star' : 'star-empty'}">★</span>`;
+  }
+  return `<span class="rating-stars">${s} <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);margin-left:2px">${r}</span></span>`;
+}
+
+function applyFilters() {
+  filteredData = allData.filter(row => {
+    const tier = getTierKey(row[COLS.tier]);
+    if (!activeTiers.has(tier)) return false;
+    const score = parseFloat(row[COLS.fit_score]) || 0;
+    if (score < minScore) return false;
+    if (socialFilter === 'instagram' && !row[COLS.instagram_handle]) return false;
+    if (socialFilter === 'facebook' && !row[COLS.facebook_url]) return false;
+    if (socialFilter === 'tiktok' && !row[COLS.tiktok_handle]) return false;
+    if (searchTerm) {
+      const q = searchTerm.toLowerCase();
+      const name = (row[COLS.business_name] || '').toLowerCase();
+      const city = (row[COLS.city] || '').toLowerCase();
+      if (!name.includes(q) && !city.includes(q)) return false;
+    }
+    return true;
+  });
+
+  // Sort
+  filteredData.sort((a, b) => {
+    let av = a[COLS[sortCol]] || '';
+    let bv = b[COLS[sortCol]] || '';
+    if (['fit_score','google_rating','review_count','instagram_followers'].includes(sortCol)) {
+      av = parseFloat(av) || 0;
+      bv = parseFloat(bv) || 0;
+    }
+    if (av < bv) return sortDir === 'asc' ? -1 : 1;
+    if (av > bv) return sortDir === 'asc' ? 1 : -1;
+    return 0;
+  });
+
+  currentPage = 1;
+  document.getElementById('showingCount').textContent = filteredData.length;
+  renderCurrentView();
+  renderPagination();
+}
+
+function renderCurrentView() {
+  if (currentView === 'table') renderTable();
+  else renderCards();
+}
+
+function renderTable() {
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageData = filteredData.slice(start, start + PAGE_SIZE);
+
+  if (pageData.length === 0) {
+    document.getElementById('tableContainer').innerHTML = `<div class="empty-state"><div class="empty-state-title">No results</div><div>Try adjusting your filters</div></div>`;
+    return;
+  }
+
+  const cols = [
+    { key: 'business_name', label: 'Business' },
+    { key: 'city', label: 'City' },
+    { key: 'tier', label: 'Tier' },
+    { key: 'fit_score', label: 'Fit Score' },
+    { key: 'instagram_handle', label: 'Instagram' },
+    { key: 'instagram_followers', label: 'Followers' },
+    { key: 'google_rating', label: 'Rating' },
+    { key: 'review_count', label: 'Reviews' },
+  ];
+
+  let html = `<div class="table-wrapper animate-in"><table><thead><tr>`;
+  cols.forEach(c => {
+    const sorted = sortCol === c.key;
+    const arrow = sorted ? (sortDir === 'desc' ? ' ↓' : ' ↑') : '';
+    html += `<th class="${sorted ? 'sorted' : ''}" onclick="setSort('${c.key}')">${c.label}${arrow}</th>`;
+  });
+  html += `</tr></thead><tbody>`;
+
+  pageData.forEach(row => {
+    const tier = getTierKey(row[COLS.tier]);
+    const score = parseFloat(row[COLS.fit_score]) || 0;
+    const ig = row[COLS.instagram_handle];
+    html += `<tr onclick="openDrawer(${allData.indexOf(row)})">`;
+    html += `<td class="name-cell">${row[COLS.business_name] || '—'}</td>`;
+    html += `<td>${row[COLS.city] || '—'}</td>`;
+    html += `<td><span class="tier-badge ${getTierClass(tier)}">${getTierLabel(tier)}</span></td>`;
+    html += `<td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:${score}%"></div></div><span class="score-num">${score || '—'}</span></div></td>`;
+    html += `<td>${ig ? `<a class="social-link" href="https://instagram.com/${ig.replace('@','')}" target="_blank" onclick="event.stopPropagation()">${ig}</a>` : '<span style="color:var(--text3)">—</span>'}</td>`;
+    html += `<td>${formatNum(row[COLS.instagram_followers])}</td>`;
+    html += `<td>${renderStars(row[COLS.google_rating])}</td>`;
+    html += `<td>${formatNum(row[COLS.review_count])}</td>`;
+    html += `</tr>`;
+  });
+
+  html += `</tbody></table></div>`;
+  document.getElementById('tableContainer').innerHTML = html;
+}
+
+function renderCards() {
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageData = filteredData.slice(start, start + PAGE_SIZE);
+
+  if (pageData.length === 0) {
+    document.getElementById('cardContainer').innerHTML = `<div class="empty-state"><div class="empty-state-title">No results</div><div>Try adjusting your filters</div></div>`;
+    return;
+  }
+
+  let html = `<div class="card-grid animate-in">`;
+  pageData.forEach(row => {
+    const tier = getTierKey(row[COLS.tier]);
+    const score = parseFloat(row[COLS.fit_score]) || 0;
+    const ig = row[COLS.instagram_handle];
+    const fb = row[COLS.facebook_url];
+    const tt = row[COLS.tiktok_handle];
+    const idx = allData.indexOf(row);
+
+    html += `<div class="biz-card ${tier.toLowerCase()}" onclick="openDrawer(${idx})">`;
+    html += `<div class="card-header"><div><div class="card-name">${row[COLS.business_name] || '—'}</div><div class="card-city">${row[COLS.city] || ''}</div></div><span class="tier-badge ${getTierClass(tier)}">${tier}</span></div>`;
+    html += `<div class="card-metrics">`;
+    html += `<div class="card-metric"><div class="card-metric-value">${formatNum(row[COLS.instagram_followers])}</div><div class="card-metric-label">IG Followers</div></div>`;
+    html += `<div class="card-metric"><div class="card-metric-value">${row[COLS.google_rating] || '—'}</div><div class="card-metric-label">Google Rating</div></div>`;
+    html += `<div class="card-metric"><div class="card-metric-value">${formatNum(row[COLS.review_count])}</div><div class="card-metric-label">Reviews</div></div>`;
+    html += `<div class="card-metric"><div class="card-metric-value">${score || '—'}</div><div class="card-metric-label">Fit Score</div></div>`;
+    html += `</div>`;
+    html += `<div class="fit-score-display"><span class="fit-label">Fit</span><div class="score-bar" style="flex:1"><div class="score-bar-fill" style="width:${score}%"></div></div></div>`;
+    if (ig || fb || tt) {
+      html += `<div class="card-social">`;
+      if (ig) html += `<a class="social-pill" href="https://instagram.com/${ig.replace('@','')}" target="_blank" onclick="event.stopPropagation()">📷 ${ig}</a>`;
+      if (fb) html += `<a class="social-pill" href="https://${fb}" target="_blank" onclick="event.stopPropagation()">f ${fb.replace('facebook.com/','')}</a>`;
+      if (tt) html += `<a class="social-pill" href="https://tiktok.com/${tt}" target="_blank" onclick="event.stopPropagation()">♪ ${tt}</a>`;
+      html += `</div>`;
+    }
+    html += `</div>`;
+  });
+  html += `</div>`;
+  document.getElementById('cardContainer').innerHTML = html;
+}
+
+function renderPagination() {
+  const totalPages = Math.ceil(filteredData.length / PAGE_SIZE);
+  if (totalPages <= 1) { document.getElementById('pagination').innerHTML = ''; return; }
+
+  let html = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>← Prev</button>`;
+  for (let i = 1; i <= totalPages; i++) {
+    if (i === 1 || i === totalPages || Math.abs(i - currentPage) <= 1) {
+      html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    } else if (Math.abs(i - currentPage) === 2) {
+      html += `<span class="page-info">…</span>`;
+    }
+  }
+  html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>Next →</button>`;
+  html += `<span class="page-info">${filteredData.length} results</span>`;
+  document.getElementById('pagination').innerHTML = html;
+}
+
+function renderTierSummary() {
+  const counts = { T1: 0, T2: 0, T3: 0, Unscored: 0 };
+  allData.forEach(row => counts[getTierKey(row[COLS.tier])]++);
+
+  const avgScore = Math.round(allData.reduce((s, r) => s + (parseFloat(r[COLS.fit_score]) || 0), 0) / allData.length);
+
+  document.getElementById('tierSummary').innerHTML = `
+    <div class="tier-card">
+      <div class="tier-card-label" style="color:var(--t1)">T1 · Community Voice</div>
+      <div class="tier-card-count" style="color:var(--t1)">${counts.T1}</div>
+      <div class="tier-card-sub">Under 3K followers</div>
+    </div>
+    <div class="tier-card">
+      <div class="tier-card-label" style="color:var(--t2)">T2 · Local Authority</div>
+      <div class="tier-card-count" style="color:var(--t2)">${counts.T2}</div>
+      <div class="tier-card-sub">3K–10K followers</div>
+    </div>
+    <div class="tier-card">
+      <div class="tier-card-label" style="color:var(--t3)">T3 · Regional Influencer</div>
+      <div class="tier-card-count" style="color:var(--t3)">${counts.T3}</div>
+      <div class="tier-card-sub">10K+ followers</div>
+    </div>
+    <div class="tier-card">
+      <div class="tier-card-label" style="color:var(--text3)">Avg Fit Score</div>
+      <div class="tier-card-count">${avgScore}</div>
+      <div class="tier-card-sub">${allData.length} total businesses</div>
+    </div>
+  `;
+
+  document.getElementById('countT1').textContent = counts.T1;
+  document.getElementById('countT2').textContent = counts.T2;
+  document.getElementById('countT3').textContent = counts.T3;
+  document.getElementById('countUnscored').textContent = counts.Unscored;
+
+  const igCount = allData.filter(r => r[COLS.instagram_handle]).length;
+  document.getElementById('statTotal').textContent = allData.length;
+  document.getElementById('statIG').textContent = igCount;
+  document.getElementById('statAvgScore').textContent = avgScore;
+  document.getElementById('headerStats').style.display = 'flex';
+  document.getElementById('totalCount').textContent = allData.length;
+}
+
+function openDrawer(idx) {
+  const row = allData[idx];
+  if (!row) return;
+  const tier = getTierKey(row[COLS.tier]);
+  const score = parseFloat(row[COLS.fit_score]) || 0;
+  const ig = row[COLS.instagram_handle];
+  const fb = row[COLS.facebook_url];
+  const tt = row[COLS.tiktok_handle];
+
+  document.getElementById('drawerName').textContent = row[COLS.business_name] || '—';
+  document.getElementById('drawerTierBadge').innerHTML = `<span class="tier-badge ${getTierClass(tier)}">${getTierLabel(tier)}</span>`;
+
+  let body = `
+    <div>
+      <div class="drawer-section-title">Performance Metrics</div>
+      <div class="drawer-grid">
+        <div class="drawer-metric">
+          <div class="drawer-metric-value">${score || '—'}</div>
+          <div class="drawer-metric-label">Fit Score</div>
+        </div>
+        <div class="drawer-metric">
+          <div class="drawer-metric-value">${formatNum(row[COLS.instagram_followers])}</div>
+          <div class="drawer-metric-label">IG Followers</div>
+        </div>
+        <div class="drawer-metric">
+          <div class="drawer-metric-value">${row[COLS.google_rating] || '—'}</div>
+          <div class="drawer-metric-label">Google Rating</div>
+        </div>
+        <div class="drawer-metric">
+          <div class="drawer-metric-value">${formatNum(row[COLS.review_count])}</div>
+          <div class="drawer-metric-label">Reviews</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="drawer-section-title">Business Details</div>
+      <div class="drawer-info-row"><span class="drawer-info-key">Address</span><span class="drawer-info-val">${row[COLS.address] || '—'}</span></div>
+      <div class="drawer-info-row"><span class="drawer-info-key">City</span><span class="drawer-info-val">${row[COLS.city] || '—'}</span></div>
+      <div class="drawer-info-row"><span class="drawer-info-key">Phone</span><span class="drawer-info-val">${row[COLS.phone] || '—'}</span></div>
+      <div class="drawer-info-row"><span class="drawer-info-key">Website</span><span class="drawer-info-val">${row[COLS.website] ? `<a href="${row[COLS.website]}" target="_blank">${row[COLS.website].replace('https://','').replace('http://','').split('/')[0]}</a>` : '—'}</span></div>
+    </div>
+
+    <div>
+      <div class="drawer-section-title">Social Presence</div>
+      <div class="drawer-info-row"><span class="drawer-info-key">Instagram</span><span class="drawer-info-val">${ig ? `<a href="https://instagram.com/${ig.replace('@','')}" target="_blank">${ig}</a>` : '—'}</span></div>
+      <div class="drawer-info-row"><span class="drawer-info-key">IG Followers</span><span class="drawer-info-val">${formatNum(row[COLS.instagram_followers])}</span></div>
+      <div class="drawer-info-row"><span class="drawer-info-key">Facebook</span><span class="drawer-info-val">${fb ? `<a href="https://${fb}" target="_blank">${fb.replace('facebook.com/','')}</a>` : '—'}</span></div>
+      <div class="drawer-info-row"><span class="drawer-info-key">TikTok</span><span class="drawer-info-val">${tt ? `<a href="https://tiktok.com/${tt}" target="_blank">${tt}</a>` : '—'}</span></div>
+    </div>
+
+    <div>
+      <div class="drawer-section-title">Actions</div>
+      <div class="action-row">
+        <button class="action-btn primary">Invite to Campaign</button>
+        <button class="action-btn">View on Instagram</button>
+        <button class="action-btn">Flag for Review</button>
+        <button class="action-btn">Add Notes</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('drawerBody').innerHTML = body;
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+}
+
+function setSort(col) {
+  if (sortCol === col) sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+  else { sortCol = col; sortDir = 'desc'; }
+  applyFilters();
+}
+
+function toggleTier(tier, el) {
+  el.classList.toggle('active');
+  if (activeTiers.has(tier)) activeTiers.delete(tier);
+  else activeTiers.add(tier);
+  applyFilters();
+}
+
+function updateScoreFilter(val) {
+  minScore = parseInt(val);
+  document.getElementById('scoreRangeVal').textContent = val > 0 ? `Min score: ${val}` : 'Any score';
+  applyFilters();
+}
+
+function setSocialFilter(filter, btn) {
+  socialFilter = filter;
+  document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function setView(view) {
+  currentView = view;
+  document.getElementById('tableContainer').style.display = view === 'table' ? 'block' : 'none';
+  document.getElementById('cardContainer').style.display = view === 'card' ? 'block' : 'none';
+  document.getElementById('tableViewBtn').classList.toggle('active', view === 'table');
+  document.getElementById('cardViewBtn').classList.toggle('active', view === 'card');
+  renderCurrentView();
+}
+
+function goPage(p) {
+  const totalPages = Math.ceil(filteredData.length / PAGE_SIZE);
+  if (p < 1 || p > totalPages) return;
+  currentPage = p;
+  renderCurrentView();
+  renderPagination();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetFilters() {
+  activeTiers = new Set(['T1', 'T2', 'T3', 'Unscored']);
+  minScore = 0;
+  socialFilter = 'all';
+  searchTerm = '';
+  document.getElementById('searchInput').value = '';
+  document.getElementById('scoreRange').value = 0;
+  document.getElementById('scoreRangeVal').textContent = 'Any score';
+  document.querySelectorAll('.filter-option').forEach(el => el.classList.add('active'));
+  document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('socialAll').classList.add('active');
+  applyFilters();
+}
+
+document.getElementById('searchInput').addEventListener('input', function() {
+  searchTerm = this.value;
+  applyFilters();
+});
+
+// Load data with proxy fallback
+const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vREsVHSwADTN3f7PI5kK-tBwZxV5rL6hn-TJkGlfGMjMJuiAaL5IOlP53GNOwa4i2SooYhfdsBzMebo/pub?gid=0&single=true&output=csv';
+const PROXIES = [
+  `https://api.allorigins.win/raw?url=${encodeURIComponent(CSV_URL)}`,
+  `https://corsproxy.io/?${encodeURIComponent(CSV_URL)}`,
+  CSV_URL
+];
+
+async function loadData() {
+  for (let i = 0; i < PROXIES.length; i++) {
+    try {
+      document.querySelector('.loading-text').textContent = `LOADING NETWORK DATA...`;
+      const response = await fetch(PROXIES[i]);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const text = await response.text();
+      if (!text || text.length < 100) throw new Error('Empty response');
+      const rows = parseCsv(text);
+      if (rows.length === 0) throw new Error('No rows parsed');
+      allData = rows;
+      filteredData = [...allData];
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('mainContent').style.display = 'grid';
+      renderTierSummary();
+      applyFilters();
+      return;
+    } catch (err) {
+      console.warn(`Attempt ${i+1} failed:`, err.message);
+      if (i === PROXIES.length - 1) {
+        document.getElementById('loadingState').innerHTML = `
+          <div class="loading-text" style="color:var(--warn)">Could not load sheet data.</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:12px;max-width:380px;text-align:center;line-height:1.6">
+            All fetch attempts failed. The most reliable fix is to host this file on GitHub Pages rather than opening it locally.<br><br>
+            Error: ${err.message}
+          </div>`;
+      }
+    }
+  }
+}
+loadData();
+</script>
+</body>
+</html>
